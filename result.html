@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Result | AI Milk Safety</title>
+
+<style>
+  :root{
+    --bg1:#061018;
+    --bg2:#0b2534;
+    --glass:rgba(255,255,255,.08);
+    --glass2:rgba(255,255,255,.06);
+    --stroke:rgba(255,255,255,.14);
+    --stroke2:rgba(255,255,255,.10);
+    --text:rgba(255,255,255,.92);
+    --muted:rgba(255,255,255,.72);
+    --accent:#00d2ff;
+    --good:#7cffc9;
+    --warn:#ffb020;
+    --bad:#ff4d6d;
+    --shadow: 0 18px 48px rgba(0,0,0,.45);
+    --shadow2: 0 10px 20px rgba(0,0,0,.30);
+    --r:22px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; font-family:"Segoe UI", system-ui, Arial; }
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(900px 520px at 18% 20%, rgba(0,210,255,.18), rgba(0,0,0,0) 60%),
+      radial-gradient(900px 520px at 85% 45%, rgba(124,255,201,.12), rgba(0,0,0,0) 60%),
+      linear-gradient(135deg, var(--bg1), var(--bg2));
+    color:var(--text);
+  }
+
+  /* topbar */
+  .topbar{
+    position:sticky; top:0; z-index:10;
+    background: rgba(0,0,0,.35);
+    border-bottom:1px solid rgba(255,255,255,.10);
+    backdrop-filter: blur(10px);
+    padding:12px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-weight:900; letter-spacing:.2px;
+  }
+  .dot{
+    width:12px; height:12px; border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), var(--good));
+    box-shadow:0 0 18px rgba(0,210,255,.25);
+  }
+  .nav{
+    display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+  }
+  .pill{
+    font-size:12px;
+    color:var(--muted);
+    padding:8px 12px;
+    border-radius:999px;
+    background: rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);
+    display:flex; gap:8px; align-items:center;
+  }
+  .pill b{ color:var(--text); font-weight:900; }
+  .linkBtn{
+    cursor:pointer;
+    font-size:12px;
+    padding:8px 12px;
+    border-radius:999px;
+    background: rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);
+    color:var(--text);
+    user-select:none;
+    transition:.2s;
+    text-decoration:none;
+  }
+  .linkBtn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+
+  .wrap{
+    width:min(1200px, 96vw);
+    margin:18px auto;
+    padding-bottom:26px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap:14px;
+  }
+  @media(max-width: 980px){
+    .grid{ grid-template-columns: 1fr; }
+  }
+
+  .card{
+    border-radius: var(--r);
+    background: linear-gradient(135deg, var(--glass), var(--glass2));
+    border:1px solid var(--stroke2);
+    box-shadow: var(--shadow2);
+    overflow:hidden;
+    position:relative;
+  }
+  .cardHead{
+    padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,.10);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    background: rgba(0,0,0,.18);
+  }
+  .cardHead h2{
+    font-size:14px;
+    font-weight:900;
+    letter-spacing:.2px;
+  }
+  .cardBody{ padding:14px 16px 16px; }
+
+  .muted{ color:var(--muted); line-height:1.55; font-size:13px; }
+
+  .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+  .btn{
+    cursor:pointer;
+    padding:10px 14px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.07);
+    color:var(--text);
+    font-weight:900;
+    transition:.2s;
+    user-select:none;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .btn:hover{ transform: translateY(-2px); background: rgba(255,255,255,.10); }
+  .btnPrimary{
+    background: linear-gradient(135deg, #ffffff, #dff7ff);
+    color:#041119;
+    border:none;
+  }
+  .btnPrimary:hover{ transform: translateY(-2px) scale(1.01); box-shadow: 0 14px 28px rgba(0,0,0,.30); }
+  .btnDanger{
+    background: rgba(255,77,109,.14);
+    border-color: rgba(255,77,109,.30);
+  }
+  .btnDanger:hover{ background: rgba(255,77,109,.18); }
+
+  /* metric tiles */
+  .metrics{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:10px;
+    margin-top:10px;
+  }
+  @media(max-width: 700px){
+    .metrics{ grid-template-columns: 1fr 1fr; }
+  }
+  .mBox{
+    padding:10px 12px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.18);
+  }
+  .mBox .k{ color:var(--muted); font-size:12px; }
+  .mBox .v{ font-weight:900; font-size:18px; margin-top:4px; }
+
+  /* animated stage badge */
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.07);
+    font-weight:900;
+    letter-spacing:.2px;
+  }
+  .bDot{
+    width:10px; height:10px;
+    border-radius:50%;
+    background: var(--good);
+    box-shadow: 0 0 18px rgba(124,255,201,.35);
+    animation:pulse 1.8s infinite ease-in-out;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); opacity:.9; }
+    50%{ transform:scale(1.4); opacity:.55; }
+  }
+
+  /* charts */
+  canvas{
+    width:100%;
+    height:auto;
+    display:block;
+    background: rgba(0,0,0,.18);
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.08);
+  }
+
+  /* gauge */
+  .gaugeWrap{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+    align-items:center;
+    margin-top:10px;
+  }
+  @media(max-width: 700px){
+    .gaugeWrap{ grid-template-columns: 1fr; }
+  }
+
+  .gaugeCard{
+    padding:12px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.18);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .gTitle{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .gTitle b{ color:var(--text); }
+
+  .gCenter{
+    display:grid;
+    place-items:center;
+    padding:8px 0 2px;
+  }
+  .gValue{
+    margin-top:-10px;
+    font-size:28px;
+    font-weight:1000;
+    letter-spacing:.2px;
+  }
+  .gSub{
+    margin-top:2px;
+    color:var(--muted);
+    font-size:12px;
+  }
+
+  /* history */
+  .controls{
+    display:grid;
+    grid-template-columns: 1.2fr .8fr .8fr;
+    gap:10px;
+    margin-top:10px;
+  }
+  @media(max-width: 820px){
+    .controls{ grid-template-columns: 1fr; }
+  }
+  .input, .select{
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.18);
+    color: var(--text);
+    outline:none;
+  }
+  .input::placeholder{ color: rgba(255,255,255,.45); }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:12px;
+    overflow:hidden;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.18);
+  }
+  th, td{
+    padding:10px 10px;
+    text-align:left;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    font-size:12.5px;
+    color: rgba(255,255,255,.86);
+    vertical-align:middle;
+  }
+  th{
+    color: rgba(255,255,255,.78);
+    font-weight:900;
+    background: rgba(255,255,255,.05);
+  }
+  tr:hover td{ background: rgba(255,255,255,.04); }
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 10px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    font-weight:900;
+    font-size:11.5px;
+  }
+  .tagDot{ width:8px; height:8px; border-radius:50%; background: var(--good); }
+
+  .miniBtn{
+    cursor:pointer;
+    padding:7px 10px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    font-weight:900;
+    font-size:11.5px;
+    transition:.2s;
+  }
+  .miniBtn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.09); }
+  .miniDanger{
+    background: rgba(255,77,109,.14);
+    border-color: rgba(255,77,109,.30);
+  }
+
+  .empty{
+    margin-top:10px;
+    padding:12px;
+    border-radius:16px;
+    border:1px dashed rgba(255,255,255,.18);
+    color: var(--muted);
+    background: rgba(0,0,0,.14);
+    line-height:1.5;
+  }
+
+  /* subtle entrance animation */
+  .card{ animation: enter .35s ease-out both; }
+  @keyframes enter{
+    from{ opacity:0; transform: translateY(10px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* print/PDF styling */
+  @media print{
+    body{ background:#fff; color:#000; }
+    .topbar, .noPrint{ display:none !important; }
+    .card{ border:1px solid #ddd; box-shadow:none; background:#fff; }
+    .muted, th, td{ color:#000 !important; }
+    canvas{ border:1px solid #ddd; background:#fff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar noPrint">
+  <div class="brand"><span class="dot"></span> Result Dashboard</div>
+  <div class="nav">
+    <div class="pill">Mode: <b>Anthocyanin RGB + ATP</b></div>
+    <a class="linkBtn" href="index.html">← Home</a>
+    <a class="linkBtn" href="analyze.html">← Analyze</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="grid">
+
+    <!-- LEFT: SUMMARY + GAUGES + CHARTS -->
+    <div class="card">
+      <div class="cardHead">
+        <h2>✅ Final Classification</h2>
+        <div class="badge" id="stageBadge">
+          <span class="bDot" id="stageDot"></span>
+          <span id="stageText">—</span>
+        </div>
+      </div>
+
+      <div class="cardBody">
+        <div class="muted" id="summaryLine">
+          Loading latest result…
+        </div>
+
+        <div class="metrics">
+          <div class="mBox"><div class="k">Risk</div><div class="v" id="riskPct">—</div></div>
+          <div class="mBox"><div class="k">Confidence</div><div class="v" id="confPct">—</div></div>
+          <div class="mBox"><div class="k">RGB Score</div><div class="v" id="rgbScore">—</div></div>
+          <div class="mBox"><div class="k">ATP Score</div><div class="v" id="atpScore">—</div></div>
+        </div>
+
+        <div class="gaugeWrap">
+          <div class="gaugeCard">
+            <div class="gTitle">
+              <span>📈 <b>Risk Gauge</b></span>
+              <span class="muted">0–100%</span>
+            </div>
+            <div class="gCenter">
+              <svg id="riskGauge" width="240" height="170" viewBox="0 0 240 170">
+                <!-- base arc -->
+                <path d="M30,140 A90,90 0 0,1 210,140" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="16" stroke-linecap="round"/>
+                <!-- progress arc -->
+                <path id="riskArc" d="M30,140 A90,90 0 0,1 210,140" fill="none" stroke="rgba(0,210,255,.85)" stroke-width="16" stroke-linecap="round"
+                      stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
+                <!-- needle -->
+                <line id="riskNeedle" x1="120" y1="140" x2="120" y2="70" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="120" cy="140" r="6" fill="rgba(255,255,255,.85)"/>
+              </svg>
+              <div class="gValue" id="riskGaugeText">—</div>
+              <div class="gSub" id="riskNote">—</div>
+            </div>
+          </div>
+
+          <div class="gaugeCard">
+            <div class="gTitle">
+              <span>🎯 <b>Confidence</b></span>
+              <span class="muted">agreement metric</span>
+            </div>
+            <div class="gCenter">
+              <svg id="confRing" width="180" height="180" viewBox="0 0 180 180">
+                <circle cx="90" cy="90" r="70" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
+                <circle id="confArc" cx="90" cy="90" r="70" fill="none" stroke="rgba(124,255,201,.85)" stroke-width="14"
+                        stroke-linecap="round"
+                        stroke-dasharray="439.82" stroke-dashoffset="439.82"
+                        transform="rotate(-90 90 90)"/>
+              </svg>
+              <div class="gValue" id="confRingText">—</div>
+              <div class="gSub">RGB ↔ ATP consistency</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btnPrimary noPrint" id="btnPDF">🧾 Download PDF Report</button>
+          <button class="btn noPrint" id="btnCSVLatest">⬇️ CSV (Latest)</button>
+          <button class="btn noPrint" id="btnCSVAll">⬇️ CSV (All History)</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <canvas id="rgbBar" width="1000" height="210"></canvas>
+        </div>
+
+        <div style="margin-top:12px;">
+          <canvas id="scoresCompare" width="1000" height="190"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: HISTORY -->
+    <div class="card">
+      <div class="cardHead">
+        <h2>🗂️ Analysis History</h2>
+        <div class="pill">Stored: <b id="histCount">0</b></div>
+      </div>
+
+      <div class="cardBody">
+        <div class="muted">
+          Search/filter your previous analyses. This is stored locally on your device (localStorage).
+        </div>
+
+        <div class="controls noPrint">
+          <input class="input" id="q" placeholder="Search (stage, note, date)..." />
+          <select class="select" id="stageFilter">
+            <option value="ALL">All stages</option>
+            <option value="SAFE">SAFE</option>
+            <option value="MODERATE">MODERATE</option>
+            <option value="CONTAMINATED">CONTAMINATED</option>
+            <option value="HIGHLY CONTAMINATED">HIGHLY CONTAMINATED</option>
+          </select>
+          <select class="select" id="sortBy">
+            <option value="NEW">Sort: Newest</option>
+            <option value="OLD">Sort: Oldest</option>
+          </select>
+        </div>
+
+        <div class="row noPrint" style="margin-top:10px;">
+          <button class="btn" id="btnRefresh">🔄 Refresh</button>
+          <button class="btn btnDanger" id="btnClearAll">🗑️ Clear History</button>
+        </div>
+
+        <div id="histEmpty" class="empty" style="display:none;">
+          No history found. Run an analysis from the Analyze page.
+        </div>
+
+        <table id="histTable" style="display:none;">
+          <thead>
+            <tr>
+              <th style="width:94px;">Stage</th>
+              <th>Risk</th>
+              <th>Date</th>
+              <th class="noPrint" style="width:110px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="muted" style="margin-top:12px;">
+    Note: This UI provides **screening-level** estimates. For publication, state that thresholds are **simulation/calibration dependent**.
+  </div>
+</div>
+
+<script>
+  /* =========================
+     LOAD DATA
+  ========================= */
+  const latestKey = "latest_result_v2";
+  const histKey = "milk_history_v2";
+
+  function safeJSON(key, fallback){
+    try{
+      const v = localStorage.getItem(key);
+      if(!v) return fallback;
+      return JSON.parse(v);
+    }catch(e){
+      return fallback;
+    }
+  }
+
+  function clamp(x,a,b){ return Math.max(a, Math.min(b,x)); }
+
+  function stageFromRisk(r){
+    if(r < 0.25) return "SAFE";
+    if(r < 0.55) return "MODERATE";
+    if(r < 0.80) return "CONTAMINATED";
+    return "HIGHLY CONTAMINATED";
+  }
+
+  function stageColor(stage){
+    if(stage === "SAFE") return {dot:"var(--good)", arc:"rgba(124,255,201,.85)"};
+    if(stage === "MODERATE") return {dot:"var(--warn)", arc:"rgba(255,176,32,.85)"};
+    if(stage === "CONTAMINATED") return {dot:"rgba(255,90,120,.95)", arc:"rgba(255,90,120,.85)"};
+    return {dot:"var(--bad)", arc:"rgba(255,77,109,.90)"};
+  }
+
+  function fmtPct01(x){
+    if(x === null || x === undefined || !isFinite(x)) return "—";
+    return Math.round(x*100) + "%";
+  }
+  function fmt3(x){
+    if(x === null || x === undefined || !isFinite(x)) return "—";
+    return (+x).toFixed(3);
+  }
+
+  function toLocalTime(iso){
+    try{
+      const d = new Date(iso);
+      return d.toLocaleString();
+    }catch(e){
+      return iso || "—";
+    }
+  }
+
+  let latest = safeJSON(latestKey, null);
+  let history = safeJSON(histKey, []);
+
+  /* =========================
+     DOM
+  ========================= */
+  const stageBadge = document.getElementById("stageBadge");
+  const stageDot = document.getElementById("stageDot");
+  const stageText = document.getElementById("stageText");
+  const summaryLine = document.getElementById("summaryLine");
+
+  const riskPct = document.getElementById("riskPct");
+  const confPct = document.getElementById("confPct");
+  const rgbScore = document.getElementById("rgbScore");
+  const atpScore = document.getElementById("atpScore");
+
+  const riskArc = document.getElementById("riskArc");
+  const riskNeedle = document.getElementById("riskNeedle");
+  const riskGaugeText = document.getElementById("riskGaugeText");
+  const riskNote = document.getElementById("riskNote");
+
+  const confArc = document.getElementById("confArc");
+  const confRingText = document.getElementById("confRingText");
+
+  const btnPDF = document.getElementById("btnPDF");
+  const btnCSVLatest = document.getElementById("btnCSVLatest");
+  const btnCSVAll = document.getElementById("btnCSVAll");
+
+  const rgbBar = document.getElementById("rgbBar");
+  const scoresCompare = document.getElementById("scoresCompare");
+
+  const histCount = document.getElementById("histCount");
+  const histEmpty = document.getElementById("histEmpty");
+  const histTable = document.getElementById("histTable");
+  const histBody = document.getElementById("histBody");
+
+  const q = document.getElementById("q");
+  const stageFilter = document.getElementById("stageFilter");
+  const sortBy = document.getElementById("sortBy");
+  const btnRefresh = document.getElementById("btnRefresh");
+  const btnClearAll = document.getElementById("btnClearAll");
+
+  /* =========================
+     FALLBACK: if latest missing, use newest history
+  ========================= */
+  if(!latest && history && history.length){
+    latest = history[0];
+  }
+
+  /* =========================
+     ANIMATE GAUGES
+  ========================= */
+  function animateRiskGauge(risk01, stage){
+    const total = 282.74; // approx half-circle length for dasharray
+    const target = clamp(risk01 ?? 0, 0, 1);
+
+    // Color by stage
+    const col = stageColor(stage);
+    riskArc.style.stroke = col.arc;
+
+    let cur = 0;
+    const start = performance.now();
+    const dur = 900;
+
+    function frame(t){
+      const p = clamp((t - start)/dur, 0, 1);
+      // easeOutCubic
+      const e = 1 - Math.pow(1-p,3);
+      cur = target * e;
+
+      const dashOffset = total * (1 - cur);
+      riskArc.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
+
+      // needle rotation: -90deg to +90deg
+      const ang = (-90 + 180*cur) * Math.PI/180;
+      const x2 = 120 + Math.cos(ang) * 70;
+      const y2 = 140 + Math.sin(ang) * 70;
+      riskNeedle.setAttribute("x2", x2.toFixed(1));
+      riskNeedle.setAttribute("y2", y2.toFixed(1));
+
+      riskGaugeText.textContent = Math.round(cur*100) + "%";
+      if(p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function animateConfRing(conf01, stage){
+    const total = 439.82; // 2πr where r=70
+    const target = clamp(conf01 ?? 0, 0, 1);
+    const col = stageColor(stage);
+    // Confidence ring stays green-ish, but slightly tinted by stage for aesthetics:
+    confArc.style.stroke = (stage === "SAFE" || stage === "MODERATE") ? "rgba(124,255,201,.85)" : col.arc;
+
+    let cur = 0;
+    const start = performance.now();
+    const dur = 900;
+
+    function frame(t){
+      const p = clamp((t - start)/dur, 0, 1);
+      const e = 1 - Math.pow(1-p,3);
+      cur = target * e;
+
+      const dashOffset = total * (1 - cur);
+      confArc.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
+
+      confRingText.textContent = Math.round(cur*100) + "%";
+      if(p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* =========================
+     DRAW CHARTS
+  ========================= */
+  function drawRGBBar(rgb){
+    const ctx = rgbBar.getContext("2d");
+    const w = rgbBar.width, h = rgbBar.height;
+    ctx.clearRect(0,0,w,h);
+
+    // bg
+    ctx.fillStyle = "rgba(0,0,0,.18)";
+    ctx.fillRect(0,0,w,h);
+
+    // grid
+    ctx.strokeStyle = "rgba(255,255,255,.10)";
+    for(let i=1;i<4;i++){
+      const y = (h/4)*i;
+      ctx.beginPath(); ctx.moveTo(20,y); ctx.lineTo(w-20,y); ctx.stroke();
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,.75)";
+    ctx.font = "14px Segoe UI";
+    ctx.fillText("Anthocyanin Strip RGB (mean intensity, 0–255)", 22, 24);
+
+    if(!rgb){
+      ctx.fillStyle = "rgba(255,255,255,.25)";
+      ctx.fillText("No RGB available", 22, 54);
+      return;
+    }
+
+    const vals = [rgb.r, rgb.g, rgb.b];
+    const labels = ["R","G","B"];
+    const cols = ["rgba(255,90,120,.85)", "rgba(124,255,201,.75)", "rgba(0,210,255,.80)"];
+
+    const maxBarH = h - 70;
+    const barW = 120;
+    const gap = 90;
+    const startX = 160;
+
+    for(let i=0;i<3;i++){
+      const v = vals[i];
+      const barH = (v/255)*maxBarH;
+      const x = startX + i*(barW+gap);
+      const y = h - 28 - barH;
+
+      // bar
+      ctx.fillStyle = cols[i];
+      ctx.fillRect(x, y, barW, barH);
+
+      // value + label
+      ctx.fillStyle = "rgba(255,255,255,.88)";
+      ctx.font = "18px Segoe UI";
+      ctx.fillText(labels[i], x + barW/2 - 6, h - 8);
+
+      ctx.font = "14px Segoe UI";
+      ctx.fillText(String(v), x + barW/2 - 14, y - 10);
+    }
+  }
+
+  function drawScoreCompare(rgb01, atp01){
+    const ctx = scoresCompare.getContext("2d");
+    const w = scoresCompare.width, h = scoresCompare.height;
+    ctx.clearRect(0,0,w,h);
+
+    ctx.fillStyle = "rgba(0,0,0,.18)";
+    ctx.fillRect(0,0,w,h);
+
+    ctx.fillStyle = "rgba(255,255,255,.75)";
+    ctx.font = "14px Segoe UI";
+    ctx.fillText("Model Scores (0–1) | RGB vs ATP", 22, 24);
+
+    // axes grid
+    ctx.strokeStyle = "rgba(255,255,255,.10)";
+    for(let i=1;i<4;i++){
+      const y = (h/4)*i;
+      ctx.beginPath(); ctx.moveTo(20,y); ctx.lineTo(w-20,y); ctx.stroke();
+    }
+
+    const baseY = h - 36;
+    const maxH = h - 72;
+
+    const items = [
+      {name:"RGB", val: (isFinite(rgb01)? rgb01 : null), col:"rgba(0,210,255,.80)"},
+      {name:"ATP", val: (isFinite(atp01)? atp01 : null), col:"rgba(124,255,201,.75)"}
+    ];
+
+    const barW = 190;
+    const gap = 160;
+    const startX = 220;
+
+    items.forEach((it, i)=>{
+      const x = startX + i*(barW+gap);
+
+      // label
+      ctx.fillStyle = "rgba(255,255,255,.85)";
+      ctx.font = "16px Segoe UI";
+      ctx.fillText(it.name, x + barW/2 - 18, baseY + 24);
+
+      if(it.val === null){
+        ctx.fillStyle = "rgba(255,255,255,.25)";
+        ctx.font = "13px Segoe UI";
+        ctx.fillText("—", x + barW/2 - 5, baseY - 10);
+        return;
+      }
+
+      const bh = it.val * maxH;
+      const y = baseY - bh;
+
+      ctx.fillStyle = it.col;
+      ctx.fillRect(x, y, barW, bh);
+
+      ctx.fillStyle = "rgba(255,255,255,.88)";
+      ctx.font = "14px Segoe UI";
+      ctx.fillText(it.val.toFixed(3), x + barW/2 - 18, y - 10);
+    });
+  }
+
+  /* =========================
+     RENDER SUMMARY
+  ========================= */
+  function renderLatest(){
+    if(!latest){
+      stageText.textContent = "NO DATA";
+      setBadge("MODERATE");
+      summaryLine.textContent = "No result found. Please run an analysis in Analyze page.";
+      riskPct.textContent = "—";
+      confPct.textContent = "—";
+      rgbScore.textContent = "—";
+      atpScore.textContent = "—";
+      riskNote.textContent = "—";
+      drawRGBBar(null);
+      drawScoreCompare(null, null);
+      return;
+    }
+
+    const risk01 = latest.risk01 ?? null;
+    const conf01 = latest.conf01 ?? null;
+    const stage = latest.stage || stageFromRisk(risk01 ?? 0);
+    const rgb01 = latest.rgbScore01 ?? null;
+    const atp01 = latest.atpScore01 ?? null;
+
+    stageText.textContent = stage;
+    setBadge(stage);
+
+    summaryLine.textContent =
+      `Latest analysis: ${toLocalTime(latest.ts)} • ${latest.note || "—"}`;
+
+    riskPct.textContent = fmtPct01(risk01);
+    confPct.textContent = fmtPct01(conf01);
+    rgbScore.textContent = fmt3(rgb01);
+    atpScore.textContent = (atp01 === null || atp01 === undefined) ? "—" : fmt3(atp01);
+
+    riskNote.textContent = latest.note || "—";
+
+    animateRiskGauge(risk01 ?? 0, stage);
+    animateConfRing(conf01 ?? 0, stage);
+
+    drawRGBBar(latest.rgb || null);
+    drawScoreCompare(rgb01, atp01);
+  }
+
+  function setBadge(stage){
+    const c = stageColor(stage);
+    stageDot.style.background = c.dot;
+    stageDot.style.boxShadow = `0 0 18px ${c.arc}`;
+    stageBadge.style.borderColor = "rgba(255,255,255,.14)";
+    stageBadge.style.background = "rgba(255,255,255,.07)";
+  }
+
+  /* =========================
+     CSV EXPORT
+  ========================= */
+  function buildCSV(rows){
+    const header = [
+      "timestamp","stage","risk_percent","confidence_percent",
+      "rgb_score","atp_score","R","G","B","color_index","note"
+    ].join(",");
+
+    const lines = rows.map(r=>{
+      const riskP = isFinite(r.risk01) ? (r.risk01*100).toFixed(1) : "";
+      const confP = isFinite(r.conf01) ? (r.conf01*100).toFixed(1) : "";
+      const rgbS = isFinite(r.rgbScore01) ? (+r.rgbScore01).toFixed(3) : "";
+      const atpS = isFinite(r.atpScore01) ? (+r.atpScore01).toFixed(3) : "";
+      const R = r.rgb?.r ?? "";
+      const G = r.rgb?.g ?? "";
+      const B = r.rgb?.b ?? "";
+      const ci = isFinite(r.colorIndex) ? (+r.colorIndex).toFixed(4) : "";
+      const note = (r.note || "").replaceAll('"','""');
+      const ts = r.ts || "";
+      const st = r.stage || stageFromRisk(r.risk01 ?? 0);
+
+      return [
+        `"${ts}"`,
+        `"${st}"`,
+        riskP, confP,
+        rgbS, atpS,
+        R, G, B,
+        ci,
+        `"${note}"`
+      ].join(",");
+    });
+
+    return [header, ...lines].join("\n");
+  }
+
+  function downloadText(filename, text, mime){
+    const blob = new Blob([text], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* =========================
+     HISTORY TABLE
+  ========================= */
+  function norm(s){ return (s || "").toLowerCase(); }
+
+  function renderHistory(){
+    history = safeJSON(histKey, []);
+    histCount.textContent = String(history.length);
+
+    const query = norm(q.value);
+    const sf = stageFilter.value;
+    const sort = sortBy.value;
+
+    let rows = [...history];
+
+    if(sort === "OLD") rows.reverse(); // stored newest-first usually
+
+    if(sf !== "ALL"){
+      rows = rows.filter(r => (r.stage || stageFromRisk(r.risk01 ?? 0)) === sf);
+    }
+
+    if(query){
+      rows = rows.filter(r=>{
+        const st = (r.stage || stageFromRisk(r.risk01 ?? 0));
+        const note = r.note || "";
+        const ts = r.ts || "";
+        return norm(st).includes(query) || norm(note).includes(query) || norm(ts).includes(query);
+      });
+    }
+
+    if(!rows.length){
+      histEmpty.style.display = "block";
+      histTable.style.display = "none";
+      return;
+    }
+
+    histEmpty.style.display = "none";
+    histTable.style.display = "table";
+    histBody.innerHTML = "";
+
+    rows.slice(0, 30).forEach((r, idx)=>{
+      const st = (r.stage || stageFromRisk(r.risk01 ?? 0));
+      const col = stageColor(st);
+      const tr = document.createElement("tr");
+
+      const tag = `
+        <span class="tag">
+          <span class="tagDot" style="background:${col.dot}; box-shadow:0 0 14px ${col.arc};"></span>
+          ${st}
+        </span>
+      `;
+
+      const risk = isFinite(r.risk01) ? Math.round(r.risk01*100) + "%" : "—";
+      const dt = toLocalTime(r.ts);
+
+      tr.innerHTML = `
+        <td>${tag}</td>
+        <td><b>${risk}</b></td>
+        <td>${dt}</td>
+        <td class="noPrint">
+          <button class="miniBtn" data-act="load" data-i="${idx}">Load</button>
+          <button class="miniBtn miniDanger" data-act="del" data-i="${idx}">Del</button>
+        </td>
+      `;
+
+      histBody.appendChild(tr);
+    });
+
+    // attach actions
+    histBody.querySelectorAll("button").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const act = btn.getAttribute("data-act");
+        const i = parseInt(btn.getAttribute("data-i"), 10);
+
+        // i refers to filtered rows index in the displayed slice, not original history index.
+        // To keep it simple, we’ll use timestamp matching.
+        const displayed = rows.slice(0,30)[i];
+        if(!displayed) return;
+
+        if(act === "load"){
+          localStorage.setItem(latestKey, JSON.stringify(displayed));
+          latest = displayed;
+          renderLatest();
+          // small flash feedback
+          document.querySelectorAll(".card")[0].animate([
+            { transform:"scale(1)", filter:"brightness(1)" },
+            { transform:"scale(1.01)", filter:"brightness(1.10)" },
+            { transform:"scale(1)", filter:"brightness(1)" }
+          ], { duration: 420, easing:"ease-out" });
+        }
+
+        if(act === "del"){
+          const ok = confirm("Delete this record from history?");
+          if(!ok) return;
+          const ts = displayed.ts;
+          const all = safeJSON(histKey, []);
+          const next = all.filter(x => x.ts !== ts);
+          localStorage.setItem(histKey, JSON.stringify(next));
+          renderHistory();
+        }
+      });
+    });
+  }
+
+  /* =========================
+     BUTTONS
+  ========================= */
+  btnPDF.addEventListener("click", ()=>{
+    // Use browser print as PDF
+    window.print();
+  });
+
+  btnCSVLatest.addEventListener("click", ()=>{
+    if(!latest){
+      alert("No latest result to export.");
+      return;
+    }
+    const csv = buildCSV([latest]);
+    downloadText("milk_result_latest.csv", csv, "text/csv");
+  });
+
+  btnCSVAll.addEventListener("click", ()=>{
+    const all = safeJSON(histKey, []);
+    if(!all.length){
+      alert("No history to export.");
+      return;
+    }
+    const csv = buildCSV(all);
+    downloadText("milk_result_history.csv", csv, "text/csv");
+  });
+
+  btnRefresh.addEventListener("click", ()=>{
+    renderHistory();
+  });
+
+  btnClearAll.addEventListener("click", ()=>{
+    const ok = confirm("Clear ALL history? This cannot be undone.");
+    if(!ok) return;
+    localStorage.setItem(histKey, JSON.stringify([]));
+    renderHistory();
+  });
+
+  q.addEventListener("input", renderHistory);
+  stageFilter.addEventListener("change", renderHistory);
+  sortBy.addEventListener("change", renderHistory);
+
+  /* =========================
+     START
+  ========================= */
+  renderLatest();
+  renderHistory();
+</script>
+
+</body>
+</html>

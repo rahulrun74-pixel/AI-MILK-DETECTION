@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analyze Sample | AI Milk Safety</title>
+
+<style>
+  :root{
+    --bg:#08121a;
+    --card:rgba(255,255,255,.08);
+    --card2:rgba(255,255,255,.06);
+    --stroke:rgba(255,255,255,.14);
+    --stroke2:rgba(255,255,255,.10);
+    --text:rgba(255,255,255,.92);
+    --muted:rgba(255,255,255,.72);
+    --good:#7cffc9;
+    --accent:#00d2ff;
+    --warn:#ffb020;
+    --bad:#ff4d6d;
+    --shadow2: 0 10px 20px rgba(0,0,0,.30);
+    --r:22px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; font-family:"Segoe UI", system-ui, Arial; }
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(900px 520px at 18% 20%, rgba(0,210,255,.18), rgba(0,0,0,0) 60%),
+      radial-gradient(900px 520px at 85% 45%, rgba(124,255,201,.12), rgba(0,0,0,0) 60%),
+      linear-gradient(135deg, #061018, #0b2534);
+    color:var(--text);
+  }
+
+  .topbar{
+    position:sticky; top:0; z-index:5;
+    background: rgba(0,0,0,.35);
+    border-bottom:1px solid rgba(255,255,255,.10);
+    backdrop-filter: blur(10px);
+    padding:12px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.2px; }
+  .dot{
+    width:12px; height:12px; border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), var(--good));
+    box-shadow:0 0 18px rgba(0,210,255,.25);
+  }
+  .nav{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .pill{
+    font-size:12px;
+    color:var(--muted);
+    padding:8px 12px;
+    border-radius:999px;
+    background: rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);
+    display:flex; gap:8px; align-items:center;
+  }
+  .pill b{ color:var(--text); font-weight:900; }
+  .linkBtn{
+    cursor:pointer;
+    font-size:12px;
+    padding:8px 12px;
+    border-radius:999px;
+    background: rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);
+    color:var(--text);
+    user-select:none;
+    transition:.2s;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+  }
+  .linkBtn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+
+  .wrap{ width:min(1180px, 96vw); margin:18px auto; padding-bottom:24px; }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap:14px;
+  }
+  @media(max-width: 980px){
+    .grid{ grid-template-columns: 1fr; }
+  }
+
+  .card{
+    border-radius: var(--r);
+    background: linear-gradient(135deg, var(--card), var(--card2));
+    border:1px solid var(--stroke2);
+    box-shadow: var(--shadow2);
+    overflow:hidden;
+  }
+  .cardHead{
+    padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,.10);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    background: rgba(0,0,0,.18);
+  }
+  .cardHead h2{ font-size:14px; font-weight:900; letter-spacing:.2px; }
+  .cardBody{ padding:14px 16px 16px; }
+
+  .muted{ color:var(--muted); line-height:1.55; font-size:13px; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+  .btn{
+    cursor:pointer;
+    padding:10px 14px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.07);
+    color:var(--text);
+    font-weight:900;
+    transition:.2s;
+    user-select:none;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .btn:hover{ transform: translateY(-2px); background: rgba(255,255,255,.10); }
+  .btnPrimary{
+    background: linear-gradient(135deg, #ffffff, #dff7ff);
+    color:#041119;
+    border:none;
+  }
+  .btnDanger{
+    background: rgba(255,77,109,.14);
+    border-color: rgba(255,77,109,.30);
+  }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+  .miniToggle{
+    cursor:pointer;
+    padding:8px 12px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.18);
+    color: rgba(255,255,255,.90);
+    font-weight:900;
+    font-size:12px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:.2s;
+    user-select:none;
+  }
+  .miniToggle:hover{ background: rgba(255,255,255,.08); transform: translateY(-1px); }
+
+  input[type="file"]{ display:none; }
+  .fileLabel{ display:inline-flex; gap:10px; align-items:center; }
+
+  .status{
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.18);
+    font-size:13px;
+    line-height:1.45;
+  }
+  .status.ok{ border-color: rgba(124,255,201,.25); background: rgba(124,255,201,.07); }
+  .status.warn{ border-color: rgba(255,176,32,.28); background: rgba(255,176,32,.07); }
+  .status.bad{ border-color: rgba(255,77,109,.32); background: rgba(255,77,109,.08); }
+
+  .canvasWrap{
+    position:relative;
+    border-radius:18px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.22);
+  }
+  canvas#imgCanvas{ width:100%; height:auto; display:block; }
+
+  .hintOverlay{
+    position:absolute; inset:0; pointer-events:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ✅ BIGGER GUIDE BOX (improved size) */
+  .roiGuide{
+    width:min(86%, 650px);          /* was ~78% / 520px */
+    aspect-ratio: 5 / 1;
+    border-radius:16px;
+    border:2px dashed rgba(255,255,255,.35);
+    box-shadow: 0 0 0 9999px rgba(0,0,0,.15);
+    position:relative;
+    overflow:hidden;
+  }
+  .roiGuide::after{
+    content:"";
+    position:absolute; top:0; bottom:0;
+    width:52px; left:-70px;
+    background: linear-gradient(180deg, rgba(0,210,255,0), rgba(0,210,255,.22), rgba(0,210,255,0));
+    filter: blur(1px);
+    animation: scan 1.8s infinite ease-in-out;
+    opacity:.85;
+  }
+  @keyframes scan{
+    0%{ left:-70px; opacity:.15; }
+    50%{ opacity:.90; }
+    100%{ left:calc(100% + 70px); opacity:.15; }
+  }
+
+  .metrics{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:10px;
+  }
+  @media(max-width: 640px){
+    .metrics{ grid-template-columns: 1fr 1fr; }
+  }
+  .mBox{
+    padding:10px 12px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.18);
+  }
+  .mBox .k{ color:var(--muted); font-size:12px; }
+  .mBox .v{ font-weight:900; font-size:18px; margin-top:4px; }
+
+  /* ROI thumbnail + debug */
+  .sideRow{
+    display:grid;
+    grid-template-columns: .9fr 1.1fr;
+    gap:10px;
+    margin-top:10px;
+  }
+  @media(max-width: 820px){
+    .sideRow{ grid-template-columns: 1fr; }
+  }
+
+  .roiCard, .debugCard{
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.18);
+    overflow:hidden;
+  }
+  .subHead{
+    padding:10px 12px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    font-weight:900;
+    font-size:12px;
+    color: rgba(255,255,255,.88);
+  }
+  .roiBody{ padding:10px 12px; }
+  canvas#roiCanvas{
+    width:100%;
+    height:auto;
+    display:block;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.22);
+  }
+  .roiNote{
+    margin-top:8px;
+    color: var(--muted);
+    font-size:12px;
+    line-height:1.45;
+  }
+
+  .debugBody{
+    padding:10px 12px;
+    display:none;
+  }
+  .kv{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:8px 10px;
+    margin-top:8px;
+  }
+  .kv .item{
+    padding:8px 10px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(255,255,255,.04);
+  }
+  .kv .k{ color:var(--muted); font-size:11px; }
+  .kv .v{ margin-top:3px; font-weight:1000; font-size:13px; }
+  .debugMsg{
+    margin-top:8px;
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px dashed rgba(255,255,255,.18);
+    background: rgba(0,0,0,.14);
+    color: var(--muted);
+    font-size:12px;
+    line-height:1.5;
+    white-space: pre-wrap;
+  }
+
+  /* Animated bars (CSS) */
+  .barPanel{
+    margin-top:12px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.08);
+    background: rgba(0,0,0,.18);
+    padding:12px;
+  }
+  .barHead{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .bars{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:10px;
+    align-items:end;
+    height:160px;
+    margin-top:10px;
+  }
+  .bar{
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    position:relative;
+    overflow:hidden;
+  }
+  .fill{
+    position:absolute; left:0; right:0; bottom:0;
+    height:0%;
+    transition: height .65s cubic-bezier(.2,.9,.2,1);
+  }
+  .bar .lbl{
+    position:absolute; left:10px; top:10px;
+    color:rgba(255,255,255,.86);
+    font-weight:1000;
+    font-size:12px;
+  }
+  .bar .val{
+    position:absolute; left:10px; bottom:10px;
+    color:rgba(255,255,255,.72);
+    font-weight:900;
+    font-size:12px;
+  }
+
+  /* mini gauges */
+  .gauges{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+    margin-top:12px;
+  }
+  @media(max-width: 640px){
+    .gauges{ grid-template-columns: 1fr; }
+  }
+  .gCard{
+    padding:12px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.18);
+  }
+  .gTop{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    color:rgba(255,255,255,.85);
+    font-weight:900;
+    font-size:12px;
+  }
+  .gCenter{
+    display:grid;
+    place-items:center;
+    margin-top:8px;
+  }
+  .gBig{
+    margin-top:-6px;
+    font-size:22px;
+    font-weight:1000;
+  }
+  .gSub{
+    margin-top:2px;
+    color:var(--muted);
+    font-size:12px;
+    text-align:center;
+  }
+
+  /* loader */
+  .loader{
+    display:none;
+    gap:10px;
+    align-items:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .spinner{
+    width:18px; height:18px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.22);
+    border-top-color: rgba(0,210,255,.9);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg);} }
+
+  video{
+    width:100%;
+    max-height:260px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.22);
+    display:none;
+  }
+
+  .foot{
+    margin-top:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    color:var(--muted);
+    font-size:12px;
+    padding:10px 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> Analyze Sample</div>
+  <div class="nav">
+    <div class="pill">Mode: <b>Anthocyanin RGB + ATP</b></div>
+    <a class="linkBtn" href="index.html">← Home</a>
+    <a class="linkBtn" href="result.html">Result →</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- LEFT -->
+    <div class="card">
+      <div class="cardHead">
+        <h2>🧫 Strip Image Analysis (Strict Anthocyanin + Strip-only)</h2>
+        <div class="row" style="gap:8px;">
+          <div class="miniToggle" id="debugToggle">🧾 Debug: OFF</div>
+          <div class="loader" id="imgLoader"><span class="spinner"></span> Processing…</div>
+        </div>
+      </div>
+
+      <div class="cardBody">
+        <div class="row" style="margin-bottom:10px;">
+          <label class="btn btnPrimary fileLabel" for="fileInput">📁 Upload Strip Photo</label>
+          <input id="fileInput" type="file" accept="image/*" />
+          <button class="btn" id="camBtn">📷 Use Camera</button>
+          <button class="btn btnDanger" id="clearBtn">✖ Clear</button>
+        </div>
+
+        <div class="muted" style="margin-bottom:10px;">
+          Keep the strip centered in the dashed guide. If image is not a valid anthocyanin strip photo → it shows ERROR and blocks results.
+        </div>
+
+        <div class="canvasWrap">
+          <canvas id="imgCanvas" width="900" height="520"></canvas>
+          <div class="hintOverlay"><div class="roiGuide"></div></div>
+        </div>
+
+        <div id="stripStatus" class="status warn" style="margin-top:10px;">
+          Waiting for image… Upload or capture a clear photo of the anthocyanin strip.
+        </div>
+
+        <div class="metrics" style="margin-top:10px;">
+          <div class="mBox"><div class="k">R</div><div class="v" id="rOut">—</div></div>
+          <div class="mBox"><div class="k">G</div><div class="v" id="gOut">—</div></div>
+          <div class="mBox"><div class="k">B</div><div class="v" id="bOut">—</div></div>
+          <div class="mBox"><div class="k">Color Index</div><div class="v" id="ciOut">—</div></div>
+        </div>
+
+        <!-- ✅ ROI THUMBNAIL + DEBUG -->
+        <div class="sideRow">
+          <div class="roiCard">
+            <div class="subHead">
+              <span>🪟 Detected Strip ROI (Thumbnail)</span>
+              <span class="pill">ROI: <b id="roiSizeOut">—</b></span>
+            </div>
+            <div class="roiBody">
+              <canvas id="roiCanvas" width="520" height="220"></canvas>
+              <div class="roiNote" id="roiNote">ROI preview will appear after successful strip detection.</div>
+            </div>
+          </div>
+
+          <div class="debugCard">
+            <div class="subHead">
+              <span>🧾 Debug Metrics</span>
+              <span class="pill">State: <b id="debugState">IDLE</b></span>
+            </div>
+            <div class="debugBody" id="debugBody">
+              <div class="kv" id="kvGrid"></div>
+              <div class="debugMsg" id="debugMsg">—</div>
+            </div>
+            <div class="roiBody" id="debugHint">
+              <div class="muted">Turn Debug ON to see rejection reasons and validation metrics.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated bars -->
+        <div class="barPanel">
+          <div class="barHead">
+            <div class="muted">Animated RGB Bars</div>
+            <div class="pill">Score: <b id="rgbScoreOut">—</b></div>
+          </div>
+
+          <div class="bars">
+            <div class="bar">
+              <div class="lbl">R</div>
+              <div class="fill" id="rFill" style="background:rgba(255,90,120,.85)"></div>
+              <div class="val" id="rVal">—</div>
+            </div>
+            <div class="bar">
+              <div class="lbl">G</div>
+              <div class="fill" id="gFill" style="background:rgba(124,255,201,.75)"></div>
+              <div class="val" id="gVal">—</div>
+            </div>
+            <div class="bar">
+              <div class="lbl">B</div>
+              <div class="fill" id="bFill" style="background:rgba(0,210,255,.80)"></div>
+              <div class="val" id="bVal">—</div>
+            </div>
+          </div>
+
+          <!-- mini gauges -->
+          <div class="gauges">
+            <div class="gCard">
+              <div class="gTop"><span>📈 Risk</span><span class="muted" id="riskMiniLbl">—</span></div>
+              <div class="gCenter">
+                <svg width="220" height="140" viewBox="0 0 240 170">
+                  <path d="M30,140 A90,90 0 0,1 210,140" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="16" stroke-linecap="round"/>
+                  <path id="riskArc" d="M30,140 A90,90 0 0,1 210,140" fill="none" stroke="rgba(0,210,255,.85)" stroke-width="16" stroke-linecap="round"
+                        stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
+                  <line id="riskNeedle" x1="120" y1="140" x2="120" y2="70" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="120" cy="140" r="6" fill="rgba(255,255,255,.85)"/>
+                </svg>
+                <div class="gBig" id="riskMini">—</div>
+                <div class="gSub" id="stageMini">—</div>
+              </div>
+            </div>
+
+            <div class="gCard">
+              <div class="gTop"><span>🎯 Confidence</span><span class="muted" id="confMiniLbl">—</span></div>
+              <div class="gCenter">
+                <svg width="160" height="160" viewBox="0 0 180 180">
+                  <circle cx="90" cy="90" r="70" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
+                  <circle id="confArc" cx="90" cy="90" r="70" fill="none" stroke="rgba(124,255,201,.85)" stroke-width="14"
+                          stroke-linecap="round"
+                          stroke-dasharray="439.82" stroke-dashoffset="439.82"
+                          transform="rotate(-90 90 90)"/>
+                </svg>
+                <div class="gBig" id="confMini">—</div>
+                <div class="gSub" id="noteMini">—</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card">
+      <div class="cardHead">
+        <h2>⚡ ATP Camera Module + Fusion</h2>
+        <div class="pill">Output: <b>Risk + Confidence</b></div>
+      </div>
+
+      <div class="cardBody">
+        <div class="muted" style="margin-bottom:10px;">
+          ATP mode uses camera brightness (baseline vs signal). Use a dark box. ATP optional, but strip must be valid.
+        </div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn" id="atpStart">Start ATP Camera</button>
+          <button class="btn" id="atpStop" disabled>Stop</button>
+          <button class="btn" id="atpBase" disabled>Capture Baseline</button>
+          <button class="btn" id="atpSig" disabled>Capture Signal</button>
+        </div>
+
+        <video id="atpVideo" autoplay playsinline muted></video>
+        <canvas id="atpCanvas" width="320" height="240" style="display:none;"></canvas>
+
+        <div class="metrics" style="margin-top:12px;">
+          <div class="mBox"><div class="k">Baseline luma</div><div class="v" id="baseOut">—</div></div>
+          <div class="mBox"><div class="k">Signal luma</div><div class="v" id="sigOut">—</div></div>
+          <div class="mBox"><div class="k">ATP Score</div><div class="v" id="atpOut">—</div></div>
+          <div class="mBox"><div class="k">RGB Score</div><div class="v" id="rgbOut">—</div></div>
+        </div>
+
+        <div id="fusionStatus" class="status warn" style="margin-top:10px;">
+          Fusion waiting… Add a valid strip image first. ATP is optional.
+        </div>
+
+        <div class="metrics" style="margin-top:10px;">
+          <div class="mBox"><div class="k">Risk</div><div class="v" id="riskOut">—</div></div>
+          <div class="mBox"><div class="k">Confidence</div><div class="v" id="confOut">—</div></div>
+          <div class="mBox"><div class="k">Stage</div><div class="v" id="stageOut">—</div></div>
+          <div class="mBox"><div class="k">Decision Note</div><div class="v" id="noteOut" style="font-size:13px;">—</div></div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btnPrimary" id="goResult" disabled>✅ Generate Result</button>
+          <button class="btn" id="saveOnly" disabled>💾 Save to History</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <div>Capture tip: include background around strip (avoid tight crop).</div>
+    <div>Debug panel shows exact reason if rejected.</div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   DOM
+========================= */
+function autoFixHint(stage, detDebug, anth){
+  // stage: "STRIP" or "ANTH"
+  const d = detDebug || {};
+  const a = (anth && anth.metrics) ? anth.metrics : {};
+
+  // strip-level hints
+  if(stage === "STRIP"){
+    if(d.areaFrac !== undefined && d.areaFrac < 0.004)
+      return "Hint: Strip looks too small/far. Move camera closer and keep the full strip visible.";
+    if(d.contrast !== undefined && d.contrast < 4)
+      return "Hint: Low contrast. Place strip on plain white/black background (no pattern) and avoid shadows.";
+    if(d.lIn !== undefined && d.lIn < 55)
+      return "Hint: Image is dark. Increase light / use flash / avoid covering the lens.";
+    if(d.centerDist !== undefined && d.centerDist > 0.75)
+      return "Hint: Strip is near edge. Keep strip near center and include surrounding background.";
+    return "Hint: Try again with clearer focus, less glare, and more background around the strip.";
+  }
+
+  // anthocyanin-level hints
+  if(stage === "ANTH"){
+    if(a.meanV !== undefined && a.meanV <= 0.12)
+      return "Hint: Too dark. Increase lighting so red/purple/blue is visible.";
+    if(a.satFrac !== undefined && a.satFrac < 0.22)
+      return "Hint: Low saturation. Ensure strip is properly dyed and photo is not washed out by glare.";
+    if(a.rejectFrac !== undefined && a.rejectFrac > 0.08)
+      return "Hint: Green/yellow detected. Remove green background, avoid reflections, and use only anthocyanin strip.";
+    if(a.okFrac !== undefined && a.okFrac < 0.22)
+      return "Hint: Hue mismatch. Capture only anthocyanin strip colors (red/purple/blue), not normal paper/other objects.";
+    if(a.twoZoneOk === "false")
+      return "Hint: Show both zones on strip (reacted + unreacted). Don’t crop too tight; include full strip length.";
+    if(anth && anth.reason)
+      return "Hint: " + anth.reason + ". Improve lighting, focus, and capture full strip.";
+    return "Hint: Retake photo with plain background, good light, and strip fully visible.";
+  }
+
+  return "Hint: Retake photo with plain background and better lighting.";
+}
+const imgCanvas = document.getElementById("imgCanvas");
+const ictx = imgCanvas.getContext("2d", { willReadFrequently: true });
+
+const fileInput = document.getElementById("fileInput");
+const camBtn = document.getElementById("camBtn");
+const clearBtn = document.getElementById("clearBtn");
+const imgLoader = document.getElementById("imgLoader");
+
+const stripStatus = document.getElementById("stripStatus");
+const fusionStatus = document.getElementById("fusionStatus");
+
+const rOut = document.getElementById("rOut");
+const gOut = document.getElementById("gOut");
+const bOut = document.getElementById("bOut");
+const ciOut = document.getElementById("ciOut");
+const rgbScoreOut = document.getElementById("rgbScoreOut");
+
+const rgbOut = document.getElementById("rgbOut");
+const atpOut = document.getElementById("atpOut");
+
+const riskOut = document.getElementById("riskOut");
+const confOut = document.getElementById("confOut");
+const stageOut = document.getElementById("stageOut");
+const noteOut = document.getElementById("noteOut");
+
+const goResult = document.getElementById("goResult");
+const saveOnly = document.getElementById("saveOnly");
+
+/* Bars */
+const rFill = document.getElementById("rFill");
+const gFill = document.getElementById("gFill");
+const bFill = document.getElementById("bFill");
+const rVal = document.getElementById("rVal");
+const gVal = document.getElementById("gVal");
+const bVal = document.getElementById("bVal");
+
+/* Mini gauges */
+const riskArc = document.getElementById("riskArc");
+const riskNeedle = document.getElementById("riskNeedle");
+const riskMini = document.getElementById("riskMini");
+const stageMini = document.getElementById("stageMini");
+const riskMiniLbl = document.getElementById("riskMiniLbl");
+
+const confArc = document.getElementById("confArc");
+const confMini = document.getElementById("confMini");
+const noteMini = document.getElementById("noteMini");
+const confMiniLbl = document.getElementById("confMiniLbl");
+
+/* ROI thumbnail */
+const roiCanvas = document.getElementById("roiCanvas");
+const roictx = roiCanvas.getContext("2d");
+const roiSizeOut = document.getElementById("roiSizeOut");
+const roiNote = document.getElementById("roiNote");
+
+/* Debug */
+const debugToggle = document.getElementById("debugToggle");
+const debugBody = document.getElementById("debugBody");
+const debugHint = document.getElementById("debugHint");
+const debugState = document.getElementById("debugState");
+const kvGrid = document.getElementById("kvGrid");
+const debugMsg = document.getElementById("debugMsg");
+
+function clamp(x,a,b){ return Math.max(a, Math.min(b,x)); }
+function setStatus(el, type, text){
+  el.classList.remove("ok","warn","bad");
+  el.classList.add(type);
+  el.textContent = text;
+}
+function showLoader(on){ imgLoader.style.display = on ? "flex" : "none"; }
+
+let stripBox=null;
+let RGB=null;
+let colorIndex=null;
+let rgbScore01=null;
+
+let atpScore01=null;
+let lastRisk01=null;
+let lastConf01=null;
+let lastStage=null;
+let lastNote=null;
+
+let debugOn=false;
+let lastDebug = {};   // store last debug metrics + reasons
+
+/* =========================
+   INIT
+========================= */
+drawIdleCanvas();
+resetAnimatedUI();
+resetROI();
+
+debugToggle.addEventListener("click", ()=>{
+  debugOn = !debugOn;
+  debugToggle.textContent = debugOn ? "🧾 Debug: ON" : "🧾 Debug: OFF";
+  debugBody.style.display = debugOn ? "block" : "none";
+  debugHint.style.display = debugOn ? "none" : "block";
+  if(debugOn) renderDebug(lastDebug);
+});
+
+function drawIdleCanvas(){
+  const w = imgCanvas.width, h = imgCanvas.height;
+  ictx.fillStyle = "rgba(0,0,0,.12)";
+  ictx.fillRect(0,0,w,h);
+  ictx.fillStyle = "rgba(255,255,255,.20)";
+  ictx.font = "18px Segoe UI";
+  ictx.fillText("Upload or capture a strip image to begin.", 28, 60);
+  ictx.fillStyle = "rgba(255,255,255,.14)";
+  ictx.font = "13px Segoe UI";
+  ictx.fillText("Tip: include background; avoid glare; keep strip horizontal.", 28, 86);
+}
+
+function resetAnimatedUI(){
+  rFill.style.height = gFill.style.height = bFill.style.height = "0%";
+  rVal.textContent = gVal.textContent = bVal.textContent = "—";
+  rgbScoreOut.textContent = "—";
+
+  riskArc.setAttribute("stroke-dashoffset", "282.74");
+  riskNeedle.setAttribute("x2", "120");
+  riskNeedle.setAttribute("y2", "70");
+  riskMini.textContent = "—";
+  stageMini.textContent = "—";
+  riskMiniLbl.textContent = "—";
+
+  confArc.setAttribute("stroke-dashoffset", "439.82");
+  confMini.textContent = "—";
+  noteMini.textContent = "—";
+  confMiniLbl.textContent = "—";
+}
+
+function resetROI(){
+  roictx.clearRect(0,0,roiCanvas.width,roiCanvas.height);
+  roictx.fillStyle="rgba(0,0,0,.18)";
+  roictx.fillRect(0,0,roiCanvas.width,roiCanvas.height);
+  roictx.fillStyle="rgba(255,255,255,.20)";
+  roictx.font="14px Segoe UI";
+  roictx.fillText("ROI preview — waiting", 14, 26);
+  roiSizeOut.textContent="—";
+  roiNote.textContent="ROI preview will appear after successful strip detection.";
+}
+
+/* =========================
+   DEBUG helpers
+========================= */
+function setDebug(state, msg, metricsObj){
+  lastDebug = { state, msg, metrics: metricsObj || {} };
+  debugState.textContent = state || "—";
+  if(debugOn) renderDebug(lastDebug);
+}
+
+function renderDebug(d){
+  if(!d || !d.metrics) return;
+
+  kvGrid.innerHTML = "";
+  const entries = Object.entries(d.metrics);
+
+  const addKV = (k,v) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `<div class="k">${k}</div><div class="v">${v}</div>`;
+    kvGrid.appendChild(div);
+  };
+
+  // show consistent ordering (key gates first)
+  const priority = [
+    "areaFrac","aspect","centerDist","contrast",
+    "lIn","lOut",
+    "satFrac","okFrac","rejectFrac","meanV","varV","twoZoneOk"
+  ];
+
+  const map = new Map(entries);
+  priority.forEach(k=>{
+    if(map.has(k)) addKV(k, map.get(k));
+  });
+  entries.forEach(([k,v])=>{
+    if(!priority.includes(k)) addKV(k,v);
+  });
+
+  debugMsg.textContent = (d.msg || "—");
+}
+
+/* =========================
+   STRICT DETECTION + VALIDATION
+========================= */
+function rgbToHsv(r,g,b){
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  const d=max-min;
+  let h=0;
+  if(d!==0){
+    if(max===r) h=((g-b)/d)%6;
+    else if(max===g) h=(b-r)/d+2;
+    else h=(r-g)/d+4;
+    h*=60; if(h<0) h+=360;
+  }
+  const s=max===0?0:d/max;
+  const v=max;
+  return {h,s,v};
+}
+
+function meanLumaInBox(ctx,x,y,w,h){
+  const xx=Math.max(0,Math.round(x));
+  const yy=Math.max(0,Math.round(y));
+  const ww=Math.max(1,Math.min(imgCanvas.width-xx,Math.round(w)));
+  const hh=Math.max(1,Math.min(imgCanvas.height-yy,Math.round(h)));
+  const d=ctx.getImageData(xx,yy,ww,hh).data;
+  let sum=0,n=0;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i], g=d[i+1], b=d[i+2], a=d[i+3];
+    if(a<10) continue;
+    sum += 0.2126*r+0.7152*g+0.0722*b;
+    n++;
+  }
+  return n?sum/n:0;
+}
+function meanLumaInRing(ctx,x,y,w,h){
+  const pad=12, t=10;
+  const boxes=[
+    {x:x-pad,y:y-pad,w:w+2*pad,h:t},
+    {x:x-pad,y:y+h+pad-t,w:w+2*pad,h:t},
+    {x:x-pad,y:y,w:t,h:h},
+    {x:x+w+pad-t,y:y,w:t,h:h}
+  ];
+  let sum=0,n=0;
+  for(const b of boxes){
+    const xx=Math.max(0,Math.round(b.x));
+    const yy=Math.max(0,Math.round(b.y));
+    const ww=Math.max(1,Math.min(imgCanvas.width-xx,Math.round(b.w)));
+    const hh=Math.max(1,Math.min(imgCanvas.height-yy,Math.round(b.h)));
+    const d=ctx.getImageData(xx,yy,ww,hh).data;
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i], g=d[i+1], bb=d[i+2], a=d[i+3];
+      if(a<10) continue;
+      sum += 0.2126*r+0.7152*g+0.0722*bb;
+      n++;
+    }
+  }
+  return n?sum/n:0;
+}
+
+function detectStripBoundingBox(ctx,w,h){
+  const ds=4;
+  const sw=Math.floor(w/ds), sh=Math.floor(h/ds);
+  const img=ctx.getImageData(0,0,w,h).data;
+  const mask=new Uint8Array(sw*sh);
+
+  let idx=0;
+  for(let y=0;y<sh;y++){
+    for(let x=0;x<sw;x++){
+      const ox=x*ds, oy=y*ds;
+      const i=(oy*w+ox)*4;
+      const r=img[i], g=img[i+1], b=img[i+2];
+      const luma=0.2126*r+0.7152*g+0.0722*b;
+      const mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+      const sat=mx===0?0:(mx-mn)/mx;
+
+      // lenient mask: "paper-ish" OR "strip-ish"
+      const isCandidate = (luma > 40) && (sat < 0.95);
+      mask[idx++] = isCandidate ? 1 : 0;
+    }
+  }
+
+  const visited=new Uint8Array(sw*sh);
+  let best={area:0,minx:0,miny:0,maxx:0,maxy:0};
+
+  const qx=new Int32Array(sw*sh);
+  const qy=new Int32Array(sw*sh);
+
+  for(let y=0;y<sh;y++){
+    for(let x=0;x<sw;x++){
+      const p=y*sw+x;
+      if(!mask[p] || visited[p]) continue;
+
+      let head=0, tail=0;
+      qx[tail]=x; qy[tail]=y; tail++;
+      visited[p]=1;
+
+      let area=0, minx=x, maxx=x, miny=y, maxy=y;
+
+      while(head<tail){
+        const cx=qx[head], cy=qy[head]; head++;
+        area++;
+        if(cx<minx) minx=cx;
+        if(cx>maxx) maxx=cx;
+        if(cy<miny) miny=cy;
+        if(cy>maxy) maxy=cy;
+
+        const neigh=[[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]];
+        for(const [nx,ny] of neigh){
+          if(nx>=0 && nx<sw && ny>=0 && ny<sh){
+            const np=ny*sw+nx;
+            if(mask[np] && !visited[np]){
+              visited[np]=1;
+              qx[tail]=nx; qy[tail]=ny; tail++;
+            }
+          }
+        }
+      }
+
+      // choose the largest component
+      if(area>best.area) best={area,minx,miny,maxx,maxy};
+    }
+  }
+
+  if(best.area===0){
+    return { ok:false, debug:{ reason:"No connected region found (image too dark or no strip present)." } };
+  }
+
+  let bx=best.minx*ds;
+  let by=best.miny*ds;
+  let bw=(best.maxx-best.minx+1)*ds;
+  let bh=(best.maxy-best.miny+1)*ds;
+
+  const areaFrac=(bw*bh)/(w*h);
+  const aspect=bw/(bh+1e-9);
+
+  const cx=bx+bw/2, cy=by+bh/2;
+  const centerDist=Math.hypot(cx-w/2, cy-h/2)/Math.hypot(w/2,h/2);
+
+  const lIn = meanLumaInBox(ctx,bx,by,bw,bh);
+  const lOut= meanLumaInRing(ctx,bx,by,bw,bh);
+  const contrast = Math.abs(lIn-lOut);
+
+  // ✅ very lenient acceptance: only reject if it is absurdly tiny
+  const minAreaOk = areaFrac > 0.004; // was 0.03 (too strict)
+  const ok = minAreaOk;
+
+  return {
+    ok,
+    box: ok ? {x:bx,y:by,w:bw,h:bh} : null,
+    debug:{
+      areaFrac:+areaFrac.toFixed(4),
+      aspect:+aspect.toFixed(3),
+      centerDist:+centerDist.toFixed(3),
+      lIn:+lIn.toFixed(2),
+      lOut:+lOut.toFixed(2),
+      contrast:+contrast.toFixed(2),
+      gates:`minAreaOk=${minAreaOk}`
+    }
+  };
+}
+
+function validateAnthocyaninROI(ctx,x,y,w,h){
+  const d=ctx.getImageData(x,y,w,h).data;
+  let n=0;
+  let satCount=0, okHue=0, rejectHue=0;
+  let sumV=0, sumV2=0;
+  let meanR=0, meanG=0, meanB=0;
+
+  let hueBinA=0, hueBinB=0;
+
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i], g=d[i+1], b=d[i+2], a=d[i+3];
+    if(a<10) continue;
+    n++; meanR+=r; meanG+=g; meanB+=b;
+
+    const {h:hh, s, v}=rgbToHsv(r,g,b);
+    if(s>=0.20) satCount++;
+
+    const inRed = (hh >= 330 || hh <= 35);
+    const inPurple = (hh > 250 && hh < 330);
+    const inBlue = (hh >= 185 && hh <= 250);
+
+    const inGreen = (hh >= 70 && hh <= 170);
+    const inYellow = (hh > 45 && hh < 75);
+
+    if((inRed || inPurple || inBlue) && v > 0.15) okHue++;
+    if(inGreen || inYellow) rejectHue++;
+
+    if(inRed) hueBinA++;
+    if(inPurple || inBlue) hueBinB++;
+
+    sumV+=v; sumV2+=v*v;
+  }
+
+  if(n<80){
+    return {ok:false, reason:"ROI too small/empty", metrics:{n}};
+  }
+
+  meanR/=n; meanG/=n; meanB/=n;
+  const satFrac=satCount/n;
+  const okFrac=okHue/n;
+  const rejectFrac=rejectHue/n;
+
+  const meanV=sumV/n;
+  const varV=(sumV2/n)-(meanV*meanV);
+
+  const greenDominant = (meanG > meanR + 18) && (meanG > meanB + 18);
+  const twoZoneOk = (hueBinA/n > 0.08) && (hueBinB/n > 0.08);
+
+  const pass =
+    satFrac >= 0.22 &&
+    okFrac >= 0.22 &&
+    rejectFrac <= 0.08 &&
+    !greenDominant &&
+    meanV > 0.12 &&
+    varV > 0.0010 &&
+    twoZoneOk;
+
+  let reason="";
+  if(!pass){
+    if(satFrac < 0.22) reason="Low saturation";
+    else if(okFrac < 0.22) reason="Hue not anthocyanin (red/purple/blue)";
+    else if(rejectFrac > 0.08) reason="Green/yellow tones present";
+    else if(greenDominant) reason="Green-dominant ROI";
+    else if(meanV <= 0.12) reason="Image too dark";
+    else if(varV <= 0.0010) reason="ROI too uniform";
+    else if(!twoZoneOk) reason="No two-zone hue pattern";
+    else reason="Anthocyanin mismatch";
+  }
+
+  return {
+    ok: pass,
+    reason,
+    metrics:{
+      satFrac:+satFrac.toFixed(3),
+      okFrac:+okFrac.toFixed(3),
+      rejectFrac:+rejectFrac.toFixed(3),
+      meanV:+meanV.toFixed(3),
+      varV:+varV.toFixed(4),
+      twoZoneOk:String(twoZoneOk)
+    }
+  };
+}
+
+/* =========================
+   INPUT HANDLERS
+========================= */
+fileInput.addEventListener("change", async (e)=>{
+  const file = e.target.files?.[0];
+  if(!file) return;
+  await loadAndProcessImage(URL.createObjectURL(file));
+});
+
+camBtn.addEventListener("click", async ()=>{
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false });
+    const v = document.createElement("video");
+    v.autoplay=true; v.playsInline=true; v.muted=true; v.srcObject=stream;
+
+    const cap = document.createElement("div");
+    cap.style.position="fixed"; cap.style.inset="0"; cap.style.zIndex="1000";
+    cap.style.background="rgba(0,0,0,.85)";
+    cap.style.display="grid"; cap.style.placeItems="center";
+    cap.innerHTML = `
+      <div style="width:min(900px,96vw);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; color:rgba(255,255,255,.9);">
+          <b>Capture Strip Photo</b>
+          <button id="closeCap" style="padding:8px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#fff; cursor:pointer;">Close</button>
+        </div>
+        <div style="position:relative; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,.12);">
+          <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;">
+            <div style="width:min(86%,650px); aspect-ratio:5/1; border-radius:16px; border:2px dashed rgba(255,255,255,.40); box-shadow:0 0 0 9999px rgba(0,0,0,.20);"></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button id="snap" style="padding:10px 14px; border-radius:14px; border:none; background:#fff; color:#000; font-weight:900; cursor:pointer;">Snap Photo</button>
+        </div>
+        <p style="margin-top:10px; color:rgba(255,255,255,.7); font-size:12px;">Keep strip centered + include background.</p>
+      </div>
+    `;
+    document.body.appendChild(cap);
+
+    const frameWrap = cap.querySelector("div > div:nth-child(2)");
+    frameWrap.appendChild(v);
+    v.style.width="100%"; v.style.height="auto"; v.style.display="block";
+
+    const cleanup=()=>{ stream.getTracks().forEach(t=>t.stop()); cap.remove(); };
+    cap.querySelector("#closeCap").onclick = cleanup;
+    cap.querySelector("#snap").onclick = async ()=>{
+      const snapC = document.createElement("canvas");
+      snapC.width = v.videoWidth || 1280;
+      snapC.height = v.videoHeight || 720;
+      snapC.getContext("2d").drawImage(v,0,0,snapC.width,snapC.height);
+      const dataUrl = snapC.toDataURL("image/jpeg", 0.92);
+      cleanup();
+      await loadAndProcessImage(dataUrl);
+    };
+  }catch(e){
+    alert("Camera permission denied/unavailable. Upload image instead.");
+  }
+});
+
+clearBtn.addEventListener("click", ()=>{
+  stripBox=null; RGB=null; colorIndex=null; rgbScore01=null;
+  lastRisk01=lastConf01=null; lastStage=lastNote=null;
+  atpScore01=null;
+
+  ictx.clearRect(0,0,imgCanvas.width,imgCanvas.height);
+  drawIdleCanvas();
+  resetAnimatedUI();
+  resetROI();
+
+  rOut.textContent=gOut.textContent=bOut.textContent=ciOut.textContent="—";
+  rgbOut.textContent=atpOut.textContent="—";
+  riskOut.textContent=confOut.textContent=stageOut.textContent="—";
+  noteOut.textContent="—";
+
+  setStatus(stripStatus,"warn","Waiting for image… Upload or capture a clear photo of the anthocyanin strip.");
+  setStatus(fusionStatus,"warn","Fusion waiting… Add a valid strip image first. ATP is optional.");
+
+  setDebug("IDLE", "—", {});
+  goResult.disabled=true; saveOnly.disabled=true;
+});
+
+/* =========================
+   PROCESS IMAGE
+========================= */
+async function loadAndProcessImage(src){
+  showLoader(true);
+  setStatus(stripStatus,"warn","Processing image… detecting strip + validating anthocyanin profile.");
+  setDebug("RUNNING", "Starting detection pipeline…", {});
+  goResult.disabled=true; saveOnly.disabled=true;
+
+  try{
+    const img = new Image();
+    img.crossOrigin="anonymous";
+    await new Promise((res,rej)=>{ img.onload=res; img.onerror=()=>rej(new Error("load")); img.src=src; });
+
+    const cw=imgCanvas.width, ch=imgCanvas.height;
+    ictx.clearRect(0,0,cw,ch);
+    ictx.fillStyle="rgba(0,0,0,.12)";
+    ictx.fillRect(0,0,cw,ch);
+
+    const scale=Math.min(cw/img.width, ch/img.height);
+    const dw=img.width*scale, dh=img.height*scale;
+    const dx=(cw-dw)/2, dy=(ch-dh)/2;
+    ictx.drawImage(img,dx,dy,dw,dh);
+
+    const det = detectStripBoundingBox(ictx,cw,ch);
+
+    // always update debug with geometry metrics
+    setDebug("STRIP DETECT", det.ok ? "Strip candidate found. Checking anthocyanin…" : "Strip rejected by geometry gates.", det.debug || {});
+
+    if(!det.ok){
+      stripBox=null; RGB=null; colorIndex=null; rgbScore01=null;
+      resetAnimatedUI();
+      resetROI();
+
+      rOut.textContent=gOut.textContent=bOut.textContent=ciOut.textContent="—";
+      rgbOut.textContent="—";
+
+      setStatus(stripStatus,"bad","ERROR: Strip not detected. Use clear photo with background (don’t crop tightly).");
+      setStatus(fusionStatus,"bad","Blocked: Provide valid anthocyanin strip image.");
+      showLoader(false);
+      return;
+    }
+
+    stripBox = det.box;
+
+    // draw bbox
+    ictx.save();
+    ictx.lineWidth=3;
+    ictx.strokeStyle="rgba(124,255,201,0.95)";
+    ictx.shadowColor="rgba(124,255,201,0.35)";
+    ictx.shadowBlur=12;
+    ictx.strokeRect(stripBox.x,stripBox.y,stripBox.w,stripBox.h);
+    ictx.restore();
+
+    // ROI inset
+    const inset=Math.max(6, Math.round(Math.min(stripBox.w,stripBox.h)*0.08));
+    const sx=Math.round(stripBox.x+inset);
+    const sy=Math.round(stripBox.y+inset);
+    const sw=Math.max(1, Math.round(stripBox.w-inset*2));
+    const sh=Math.max(1, Math.round(stripBox.h-inset*2));
+
+    // anthocyanin validation
+    const strict = validateAnthocyaninROI(ictx,sx,sy,sw,sh);
+    setDebug("ANTHOCYANIN", strict.ok ? "Anthocyanin validation PASS." : ("Anthocyanin validation FAIL: " + strict.reason), {
+      ...(det.debug || {}),
+      ...(strict.metrics || {})
+    });
+
+    if(!strict.ok){
+      stripBox=null; RGB=null; colorIndex=null; rgbScore01=null;
+      resetAnimatedUI();
+      resetROI();
+
+      rOut.textContent=gOut.textContent=bOut.textContent=ciOut.textContent="—";
+      rgbOut.textContent="—";
+
+      setStatus(stripStatus,"bad","ERROR: Not a valid anthocyanin strip image. Reason: " + strict.reason);
+      setStatus(fusionStatus,"bad","Blocked: Upload ONLY anthocyanin dyed strip photo (red/purple/blue response).");
+      showLoader(false);
+      return;
+    }
+
+    // mean RGB
+    const region = ictx.getImageData(sx,sy,sw,sh).data;
+    let r=0,g=0,b=0,n=0;
+    for(let i=0;i<region.length;i+=4){
+      const rr=region[i], gg=region[i+1], bb=region[i+2], aa=region[i+3];
+      if(aa<10) continue;
+      r+=rr; g+=gg; b+=bb; n++;
+    }
+    r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
+    RGB={r,g,b};
+
+    colorIndex=(r-b)/(r+b+1);
+    rgbScore01=clamp((colorIndex+0.35)/0.80,0,1);
+
+    rOut.textContent=r; gOut.textContent=g; bOut.textContent=b;
+    ciOut.textContent=colorIndex.toFixed(3);
+    rgbOut.textContent=rgbScore01.toFixed(3);
+    rgbScoreOut.textContent=rgbScore01.toFixed(3);
+
+    setAnimatedBars(r,g,b);
+    drawROIThumbnail(sx,sy,sw,sh);
+
+    setStatus(stripStatus,"ok","Strip detected ✅ and anthocyanin profile validated ✅. RGB extracted from strip-only ROI.");
+    updateFusion();
+
+  }catch(e){
+    setStatus(stripStatus,"bad","ERROR: Could not process image. Try a clearer strip photo.");
+    setDebug("ERROR", "Exception during processing: " + (e?.message || e), {});
+  }finally{
+    showLoader(false);
+  }
+}
+
+/* =========================
+   ROI THUMBNAIL PREVIEW
+========================= */
+function drawROIThumbnail(x,y,w,h){
+  // draw ROI into roiCanvas with letterbox (keep aspect)
+  roictx.clearRect(0,0,roiCanvas.width,roiCanvas.height);
+  roictx.fillStyle="rgba(0,0,0,.18)";
+  roictx.fillRect(0,0,roiCanvas.width,roiCanvas.height);
+
+  const crop = ictx.getImageData(x,y,w,h);
+  const tmp = document.createElement("canvas");
+  tmp.width = w; tmp.height = h;
+  tmp.getContext("2d").putImageData(crop,0,0);
+
+  const cw = roiCanvas.width, ch = roiCanvas.height;
+  const scale = Math.min(cw/w, ch/h);
+  const dw = Math.round(w*scale), dh = Math.round(h*scale);
+  const dx = Math.round((cw-dw)/2), dy = Math.round((ch-dh)/2);
+
+  roictx.drawImage(tmp, dx, dy, dw, dh);
+
+  // border highlight
+  roictx.save();
+  roictx.strokeStyle="rgba(0,210,255,.65)";
+  roictx.lineWidth=3;
+  roictx.shadowColor="rgba(0,210,255,.25)";
+  roictx.shadowBlur=10;
+  roictx.strokeRect(dx+2, dy+2, dw-4, dh-4);
+  roictx.restore();
+
+  roiSizeOut.textContent = `${w}×${h}`;
+  roiNote.textContent = "This is the exact region used for RGB extraction (cropped strip-only ROI).";
+}
+
+/* =========================
+   ANIMATED BARS
+========================= */
+function setAnimatedBars(r,g,b){
+  rVal.textContent = r;
+  gVal.textContent = g;
+  bVal.textContent = b;
+
+  rFill.style.height = "0%";
+  gFill.style.height = "0%";
+  bFill.style.height = "0%";
+  requestAnimationFrame(()=>{
+    rFill.style.height = Math.round((r/255)*100) + "%";
+    gFill.style.height = Math.round((g/255)*100) + "%";
+    bFill.style.height = Math.round((b/255)*100) + "%";
+  });
+}
+
+/* =========================
+   MINI GAUGES
+========================= */
+function stageFromRisk(r){
+  if(r < 0.25) return "SAFE";
+  if(r < 0.55) return "MODERATE";
+  if(r < 0.80) return "CONTAMINATED";
+  return "HIGHLY CONTAMINATED";
+}
+
+function animateRiskMini(risk01){
+  const total = 282.74;
+  const target = clamp(risk01 ?? 0, 0, 1);
+  let start = performance.now();
+  let dur = 650;
+
+  function frame(t){
+    const p = clamp((t-start)/dur, 0, 1);
+    const e = 1 - Math.pow(1-p,3);
+    const cur = target * e;
+
+    const dashOffset = total * (1 - cur);
+    riskArc.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
+
+    const ang = (-90 + 180*cur) * Math.PI/180;
+    const x2 = 120 + Math.cos(ang) * 70;
+    const y2 = 140 + Math.sin(ang) * 70;
+    riskNeedle.setAttribute("x2", x2.toFixed(1));
+    riskNeedle.setAttribute("y2", y2.toFixed(1));
+
+    riskMini.textContent = Math.round(cur*100) + "%";
+    if(p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function animateConfMini(conf01){
+  const total = 439.82;
+  const target = clamp(conf01 ?? 0, 0, 1);
+  let start = performance.now();
+  let dur = 650;
+
+  function frame(t){
+    const p = clamp((t-start)/dur, 0, 1);
+    const e = 1 - Math.pow(1-p,3);
+    const cur = target * e;
+
+    const dashOffset = total * (1 - cur);
+    confArc.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
+    confMini.textContent = Math.round(cur*100) + "%";
+
+    if(p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* =========================
+   ATP MODULE
+========================= */
+const atpStart=document.getElementById("atpStart");
+const atpStop=document.getElementById("atpStop");
+const atpBase=document.getElementById("atpBase");
+const atpSig=document.getElementById("atpSig");
+const atpVideo=document.getElementById("atpVideo");
+const atpCanvas=document.getElementById("atpCanvas");
+const baseOut=document.getElementById("baseOut");
+const sigOut=document.getElementById("sigOut");
+
+let atpStream=null;
+let baseline=null;
+let signal=null;
+
+atpStart.addEventListener("click", async()=>{
+  try{
+    atpStream=await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:"environment", width:{ideal:1280}, height:{ideal:720} },
+      audio:false
+    });
+    atpVideo.srcObject=atpStream;
+    atpVideo.style.display="block";
+    atpStop.disabled=false;
+    atpBase.disabled=false;
+    atpSig.disabled=false;
+    atpStart.disabled=true;
+  }catch(e){
+    alert("ATP Camera permission denied/unavailable.");
+  }
+});
+
+atpStop.addEventListener("click", ()=>{
+  if(atpStream){
+    atpStream.getTracks().forEach(t=>t.stop());
+    atpStream=null;
+  }
+  atpVideo.srcObject=null;
+  atpVideo.style.display="none";
+  atpStop.disabled=true;
+  atpBase.disabled=true;
+  atpSig.disabled=true;
+  atpStart.disabled=false;
+});
+
+function meanLuma(videoEl, canvasEl){
+  const ctx=canvasEl.getContext("2d",{willReadFrequently:true});
+  const w=canvasEl.width, h=canvasEl.height;
+  ctx.drawImage(videoEl,0,0,w,h);
+  const d=ctx.getImageData(0,0,w,h).data;
+  let sum=0, n=0;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i], g=d[i+1], b=d[i+2];
+    sum += 0.2126*r + 0.7152*g + 0.0722*b;
+    n++;
+  }
+  return sum/n;
+}
+function logNormScore(value, vMin, vMax){
+  if(!isFinite(value) || value<=0) return null;
+  const lv=Math.log10(value);
+  const lmin=Math.log10(vMin);
+  const lmax=Math.log10(vMax);
+  return clamp((lv-lmin)/(lmax-lmin),0,1);
+}
+
+atpBase.addEventListener("click", ()=>{
+  if(!atpStream) return;
+  baseline=meanLuma(atpVideo,atpCanvas);
+  baseOut.textContent=baseline.toFixed(1);
+});
+
+atpSig.addEventListener("click", ()=>{
+  if(!atpStream) return;
+  signal=meanLuma(atpVideo,atpCanvas);
+  sigOut.textContent=signal.toFixed(1);
+  computeATPScore();
+  updateFusion();
+});
+
+function computeATPScore(){
+  if(baseline && signal && baseline>0){
+    const ratio=signal/baseline;
+    const pseudoRlu=100*Math.pow(ratio,3);
+    atpScore01=logNormScore(pseudoRlu,50,5000);
+    atpOut.textContent=(atpScore01===null) ? "—" : atpScore01.toFixed(3);
+  }
+}
+
+/* =========================
+   FUSION
+========================= */
+function updateFusion(){
+  if(rgbScore01===null){
+    setStatus(fusionStatus,"bad","Blocked: Provide a valid anthocyanin strip image.");
+    goResult.disabled=true;
+    saveOnly.disabled=true;
+    return;
+  }
+
+  const rgbScore = rgbScore01;
+  const atpScore = (atpScore01===null || atpScore01===undefined) ? null : atpScore01;
+
+  const wRgb = (atpScore===null) ? 1.0 : 0.55;
+  const wAtp = (atpScore===null) ? 0.0 : 0.45;
+
+  const risk01 = clamp(wRgb*rgbScore + wAtp*(atpScore ?? 0),0,1);
+  const conf01 = clamp(1 - Math.abs(rgbScore - (atpScore ?? rgbScore)),0,1);
+  const stage = stageFromRisk(risk01);
+
+  let note="RGB-based decision";
+  if(atpScore!==null){
+    if(atpScore>0.65 && rgbScore<0.35) note="Early-risk: high ATP activity before strong strip shift";
+    else if(rgbScore>0.65 && atpScore<0.35) note="Check: strong strip shift but low ATP (chemical/handling effect)";
+    else note="Consistent signals: RGB + ATP agree";
+  } else note="ATP not captured (RGB only)";
+
+  lastRisk01=risk01;
+  lastConf01=conf01;
+  lastStage=stage;
+  lastNote=note;
+
+  riskOut.textContent=Math.round(risk01*100)+"%";
+  confOut.textContent=Math.round(conf01*100)+"%";
+  stageOut.textContent=stage;
+  noteOut.textContent=note;
+
+  riskMiniLbl.textContent = "0–100%";
+  confMiniLbl.textContent = "0–100%";
+  stageMini.textContent = stage;
+  noteMini.textContent = (note.length > 34 ? note.slice(0,34) + "…" : note);
+
+  animateRiskMini(risk01);
+  animateConfMini(conf01);
+
+  setStatus(fusionStatus,"ok","Fusion ready ✅. You can generate result or save to history.");
+  goResult.disabled=false;
+  saveOnly.disabled=false;
+}
+
+/* =========================
+   SAVE / RESULT
+========================= */
+function buildRecord(){
+  return {
+    ts: new Date().toISOString(),
+    rgb: RGB,
+    colorIndex,
+    rgbScore01,
+    atpScore01: (atpScore01 ?? null),
+    risk01: lastRisk01,
+    conf01: lastConf01,
+    stage: lastStage,
+    note: lastNote,
+    stripBox
+  };
+}
+function pushHistory(rec){
+  const key="milk_history_v2";
+  const arr=JSON.parse(localStorage.getItem(key) || "[]");
+  arr.unshift(rec);
+  localStorage.setItem(key, JSON.stringify(arr.slice(0,50)));
+}
+
+saveOnly.addEventListener("click", ()=>{
+  if(rgbScore01===null || lastRisk01===null) return;
+  pushHistory(buildRecord());
+  setStatus(fusionStatus,"ok","Saved ✅ (History updated).");
+});
+
+goResult.addEventListener("click", ()=>{
+  if(rgbScore01===null || lastRisk01===null){
+    alert("Blocked: valid strip image required.");
+    return;
+  }
+  const rec=buildRecord();
+  pushHistory(rec);
+  localStorage.setItem("latest_result_v2", JSON.stringify(rec));
+  location.href="result.html";
+});
+
+window.addEventListener("beforeunload", ()=>{
+  if(atpStream) atpStream.getTracks().forEach(t=>t.stop());
+});
+</script>
+</body>
+</html>
